@@ -1,0 +1,76 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Prospek Koperasi, MYA Consulting</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f5;--card:#fff;--ink:#10302b;--mute:#5b716c;--line:#d5dfdc;--main:#0b6e5f;--gold:#e3a21a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1f1c;--card:#162b27;--ink:#e8f1ee;--mute:#9bb2ac;--line:#2b4540;--main:#3fb8a2;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:20px 16px}h1{font-size:26px;margin:0}header{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+input,select,textarea,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+button{cursor:pointer}.pri{background:var(--main);border-color:var(--main);color:var(--card);font-weight:600}
+#pipe{display:flex;overflow-x:auto;margin:18px 0;border-bottom:3px solid var(--line)}
+#pipe button{flex:1;border:0;border-radius:0;background:none;border-bottom:4px solid transparent;white-space:nowrap}
+#pipe b{display:block;font-size:24px}#pipe .on{border-color:var(--gold)}
+#q{width:100%}ul{list-style:none;padding:0}li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px}
+li p{margin:4px 0;color:var(--mute)}li .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}a{color:var(--main);font-weight:600;align-self:center}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:min(480px,94vw)}
+label{display:block;margin-bottom:10px;font-weight:600}label>*{display:block;width:100%;font-weight:400}
+#msg{min-height:22px;color:var(--mute)}[hidden]{display:none!important}
+</style></head><body><main>
+<header><h1>Prospek Koperasi</h1><button class="pri" id="add" hidden>Tambah prospek</button></header>
+<div id="msg" role="status"></div>
+<div id="login"><label>Kata sandi tim<input type="password" id="pw" autocomplete="current-password"></label><button class="pri" id="go">Masuk</button></div>
+<div id="app" hidden><nav id="pipe"></nav><input id="q" placeholder="Cari koperasi, pengurus, atau wilayah" aria-label="Cari"><ul id="list"></ul></div>
+<dialog id="dlg"><form method="dialog"><div id="fields"></div><button class="pri" value="ok">Simpan</button> <button value="x" formnovalidate>Batal</button></form></dialog>
+</main><script>
+const API_URL=""; // tempel URL Web App Apps Script di sini
+const F=["Nama Koperasi","Status","Follow-up berikutnya","Nama Pengurus","No. WhatsApp","Layanan","Wilayah","Sumber","Catatan"];
+const S=["Belum dihubungi","Sudah dikirim","Tertarik","Konsultasi","Deal","Menolak"];
+const OPT={Status:S,Layanan:["Laporan RAT","Modal koperasi","Akuntansi / SOP / Audit"]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let rows=[],filter="",pw="",edit=null;
+async function api(body){
+  if(!API_URL){ // mode contoh: data tidak disimpan
+    if(body.data){const r={...body.data,_row:body.row||Date.now()};const i=rows.findIndex(x=>x._row===r._row);const n=[...rows];i<0?n.push(r):n[i]=r;return{rows:n}}
+    return{rows:[{"_row":2,"Nama Koperasi":"KSP Contoh","Status":"Konsultasi","Nama Pengurus":"Nama Contoh","No. WhatsApp":"080000000000","Layanan":"Laporan RAT","Wilayah":"Jawa Barat"}]};
+  }
+  const res=await fetch(API_URL,{method:"POST",body:JSON.stringify({...body,password:pw})});
+  const j=await res.json();if(j.error)throw Error(j.error);return j;
+}
+async function run(body){
+  $("msg").textContent="Memuat…";
+  try{rows=(await api(body)).rows;$("login").hidden=true;$("app").hidden=$("add").hidden=false;
+    $("msg").textContent=API_URL?"":"Mode contoh: perubahan tidak disimpan.";draw();return true}
+  catch(e){$("msg").textContent="Gagal: "+e.message;return false}
+}
+function draw(){
+  $("pipe").innerHTML=["",...S].map(s=>`<button data-s="${s}" class="${s===filter?"on":""}"><b>${rows.filter(r=>!s||r.Status===s).length}</b>${s||"Semua"}</button>`).join("");
+  const q=$("q").value.toLowerCase();
+  const show=rows.filter(r=>(!filter||r.Status===filter)&&[r["Nama Koperasi"],r["Nama Pengurus"],r.Wilayah].join(" ").toLowerCase().includes(q));
+  $("list").innerHTML=show.map(r=>{const wa=String(r["No. WhatsApp"]||"").replace(/\D/g,"").replace(/^0/,"62").replace(/^8/,"628");
+    return`<li><strong>${esc(r["Nama Koperasi"])}</strong> (${esc(r.Status)})
+<p>${esc([r["Nama Pengurus"],r.Layanan,r.Wilayah,r.Sumber].filter(Boolean).join(", "))}</p>
+<p>Follow-up: ${esc(r["Follow-up berikutnya"]||"belum diisi")}</p><p>${esc(r.Catatan)}</p>
+<div class="act"><button data-r="${r._row}">Ubah</button>${wa?`<a href="https://wa.me/${wa}" target="_blank" rel="noopener">Chat WhatsApp</a>`:""}</div></li>`}).join("")||"<li>Tidak ada prospek. Ubah pencarian atau tambah prospek baru.</li>";
+}
+function open(r){
+  edit=r;$("fields").innerHTML=F.map((f,i)=>{const v=r?.[f]??"";
+    let el=OPT[f]?`<select name="f${i}">${[...new Set([...(v?[v]:[]),...OPT[f]])].map(o=>`<option ${o===v?"selected":""}>${esc(o)}</option>`).join("")}</select>`
+    :f==="Catatan"?`<textarea name="f${i}">${esc(v)}</textarea>`:`<input name="f${i}" value="${esc(v)}" ${i?"":"required"}>`;
+    return`<label>${f}${el}</label>`}).join("");
+  $("dlg").returnValue="";$("dlg").showModal();
+}
+$("dlg").onclose=async()=>{if($("dlg").returnValue!=="ok")return;
+  const form=$("dlg").querySelector("form"),data=Object.fromEntries(F.map((f,i)=>[f,form.elements["f"+i].value.trim()]));
+  const prev=edit,ok=await run({data,row:prev?._row,oldName:prev?.["Nama Koperasi"]});
+  if(!ok){alert($("msg").textContent);open(data);edit=prev}
+  else if(API_URL)$("msg").textContent="Tersimpan."};
+$("go").onclick=()=>{pw=$("pw").value;run({})};
+$("pw").onkeydown=e=>{if(e.key==="Enter")$("go").click()};
+$("add").onclick=()=>open(null);$("q").oninput=draw;
+$("pipe").onclick=e=>{const b=e.target.closest("button");if(b){filter=b.dataset.s;draw()}};
+$("list").onclick=e=>{const b=e.target.closest("[data-r]");if(b)open(rows.find(r=>r._row==b.dataset.r))};
+if(!API_URL)run({});
+</script></body></html>
