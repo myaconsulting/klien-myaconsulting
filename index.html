@@ -33,15 +33,28 @@ label{display:block;margin-bottom:10px;font-weight:600}label>*{display:block;wid
 button.bar{width:100%;border:0;background:none;padding:3px 0;text-align:left;margin:2px 0}button.bar:hover{color:var(--main)}.bar u{transition:width .3s}
 .tools{display:flex;gap:8px;flex-wrap:wrap}.tools #q{flex:1;min-width:200px;width:auto}
 .pager{display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:12px 0;color:var(--mute)}button:disabled{opacity:.4;cursor:default}
+header,main{max-width:1280px}#app{display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px;align-items:start}
+#menu{display:grid;gap:4px;position:sticky;top:12px}#menu button{text-align:left;border:0;background:none;font-weight:600}#menu .on{background:var(--main);color:var(--on)}
+.view h2{margin-top:0}
+#board{display:grid;grid-auto-flow:column;grid-auto-columns:240px;gap:10px;overflow-x:auto;padding-bottom:8px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;max-height:70vh;overflow-y:auto}.col.over{border-color:var(--gold);border-width:2px}
+.deal{background:var(--bg);border-radius:8px;padding:10px;margin-top:8px;cursor:grab}.deal strong{display:block}.deal select,.deal button{width:100%;margin-top:6px;padding:5px 8px;font-size:13px}
+.note{white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:760px){#app{display:block}#menu{display:flex;overflow-x:auto;position:static;margin-bottom:16px}}
 </style></head><body><div class="band"><header><div><h1>MYA Consulting</h1><p>Prospek dan klien koperasi</p></div><button class="pri" id="add" hidden>Tambah prospek</button></header></div>
 <main>
 <div id="msg" role="status"></div>
 <div id="login"><label>Kata sandi tim<input type="password" id="pw" autocomplete="current-password"></label><button class="pri" id="go">Masuk</button></div>
 <div id="app" hidden>
-<h2>Dasbor</h2><div id="stats" class="charts"></div>
+<nav id="menu"><button data-view="dash" class="on">Dasbor</button><button data-view="board">Pipeline</button><button data-view="list">Prospek</button><button data-view="client">Klien</button></nav>
+<div style="min-width:0">
+<section class="view" data-id="dash"><h2>Dasbor</h2><div id="stats" class="charts"></div>
 <div class="charts"><div class="panel" id="cStatus"></div><div class="panel" id="cLayanan"></div><div class="panel" id="cWilayah"></div></div>
-<h2>Daftar prospek</h2><nav id="pipe"></nav><div class="tools"><input id="q" placeholder="Cari koperasi, pengurus, atau wilayah" aria-label="Cari"><select id="sort" aria-label="Urutkan"><option value="new">Terbaru</option><option value="az">Nama A-Z</option></select><button id="reset" hidden></button></div><ul id="list"></ul><div class="pager" id="pager"></div>
-<h2>Daftar klien</h2><div class="panel scroll"><table><thead><tr><th>Koperasi</th><th>Pengurus</th><th>Layanan</th><th>Wilayah</th><th>WhatsApp</th></tr></thead><tbody id="clients"></tbody></table></div><div class="pager" id="cpager"></div></div>
+</section>
+<section class="view" data-id="board" hidden><h2>Pipeline</h2><div id="board"></div></section>
+<section class="view" data-id="list" hidden><h2>Daftar prospek</h2><nav id="pipe"></nav><div class="tools"><input id="q" placeholder="Cari koperasi, pengurus, atau wilayah" aria-label="Cari"><select id="sort" aria-label="Urutkan"><option value="new">Terbaru</option><option value="az">Nama A-Z</option></select><button id="reset" hidden></button><button id="csv">Unduh CSV</button></div><ul id="list"></ul><div class="pager" id="pager"></div>
+</section>
+<section class="view" data-id="client" hidden><h2>Daftar klien</h2><div class="panel scroll"><table><thead><tr><th>Koperasi</th><th>Pengurus</th><th>Layanan</th><th>Wilayah</th><th>WhatsApp</th></tr></thead><tbody id="clients"></tbody></table></div><div class="pager" id="cpager"></div></section></div></div>
 <dialog id="dlg"><form method="dialog"><div id="fields"></div><button class="pri" value="ok">Simpan</button> <button value="x" formnovalidate>Batal</button></form></dialog>
 </main><script>
 const API_URL="https://script.google.com/macros/s/AKfycbw65eY-gm0HwDVpe3-BzfZEv5YLu91X_5ykpuEvrGOzxLNVo79lZRi1YBAsn4MF5H_rpg/exec"; // tempel URL Web App Apps Script di sini
@@ -53,7 +66,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 let rows=[],filter="",pw="",edit=null,page=1,cpage=1,extra=null;
 async function api(body){
   if(!API_URL){ // mode contoh: data tidak disimpan
-    if(body.data){const r={...body.data,_row:body.row||Date.now()};const i=rows.findIndex(x=>x._row===r._row);const n=[...rows];i<0?n.push(r):n[i]=r;return{rows:n}}
+    if(body.data){const r={...rows.find(x=>x._row===body.row),...body.data,_row:body.row||Date.now()};const i=rows.findIndex(x=>x._row===r._row);const n=[...rows];i<0?n.push(r):n[i]=r;return{rows:n}}
     return{rows:[{"_row":2,"Nama Koperasi":"KSP Contoh","Status":"Konsultasi","Nama Pengurus":"Nama Contoh","No. WhatsApp":"080000000000","Layanan":"Laporan RAT","Wilayah":"Jawa Barat"}]};
   }
   const res=await fetch(API_URL,{method:"POST",body:JSON.stringify({...body,password:pw})});
@@ -87,8 +100,32 @@ function dashboard(){
   bars("cStatus","Prospek per status","Status",S);bars("cLayanan","Layanan diminati","Layanan");bars("cWilayah","Wilayah teratas","Wilayah");
   $("clients").innerHTML=paged(deal,cpage,10,"cpager",n=>cpage=n).map(r=>`<tr>${["Nama Koperasi","Nama Pengurus","Layanan","Wilayah"].map(k=>`<td>${esc(r[k])}</td>`).join("")}<td>${waLink(r["No. WhatsApp"])}</td></tr>`).join("")||'<tr><td colspan="5">Belum ada klien. Ubah status prospek menjadi Deal agar muncul di sini.</td></tr>';
 }
+function board(){
+  $("board").innerHTML=S.map(s=>{const l=rows.filter(r=>r.Status===s);
+    return`<div class="col" data-s="${s}"><h3>${s} (${l.length})</h3>${l.map(r=>`<div class="deal" draggable="true" data-id="${r._row}"><strong>${esc(r["Nama Koperasi"])}</strong>${esc(r.Layanan)}
+<select aria-label="Pindahkan status">${S.map(o=>`<option ${o===s?"selected":""}>${o}</option>`).join("")}</select><button data-r="${r._row}">Detail</button></div>`).join("")}</div>`}).join("");
+}
+async function move(id,status){
+  const r=rows.find(x=>x._row==id);if(!r||r.Status===status)return;
+  if(await run({data:{Status:status},row:r._row,oldName:r["Nama Koperasi"]}))$("msg").textContent=API_URL?"Status dipindahkan.":$("msg").textContent;
+  else draw();
+}
+$("board").onchange=e=>move(e.target.closest(".deal").dataset.id,e.target.value);
+$("board").onclick=e=>{const b=e.target.closest("[data-r]");if(b)open(rows.find(r=>r._row==b.dataset.r))};
+$("board").ondragstart=e=>e.dataTransfer.setData("text",e.target.dataset.id);
+$("board").ondragover=e=>{e.preventDefault();document.querySelectorAll(".col").forEach(c=>c.classList.toggle("over",c.contains(e.target)))};
+$("board").ondrop=e=>{e.preventDefault();const c=e.target.closest(".col");document.querySelectorAll(".col").forEach(x=>x.classList.remove("over"));if(c)move(e.dataTransfer.getData("text"),c.dataset.s)};
+function view(v){
+  document.querySelectorAll(".view").forEach(x=>x.hidden=x.dataset.id!==v);
+  document.querySelectorAll("#menu button").forEach(x=>x.classList.toggle("on",x.dataset.view===v));
+}
+$("menu").onclick=e=>{const b=e.target.closest("[data-view]");if(b)view(b.dataset.view)};
+$("csv").onclick=()=>{
+  const cell=v=>{v=String(v??"");if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+  const text=[F,...rows.map(r=>F.map(f=>r[f]))].map(l=>l.map(cell).join(",")).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+text],{type:"text/csv"}));a.download="prospek-mya.csv";a.click();URL.revokeObjectURL(a.href)};
 function draw(){
-  dashboard();
+  dashboard();board();
   $("pipe").innerHTML=["",...S].map(s=>`<button data-s="${s}" class="${s===filter?"on":""}"><b>${rows.filter(r=>!s||r.Status===s).length}</b>${s||"Semua"}</button>`).join("");
   const q=$("q").value.toLowerCase();
   const found=rows.filter(r=>(!filter||r.Status===filter)&&(!extra||(r[extra.k]||"Belum diisi")===extra.v)&&[r["Nama Koperasi"],r["Nama Pengurus"],r.Wilayah].join(" ").toLowerCase().includes(q));
@@ -97,18 +134,20 @@ function draw(){
   const show=paged(found,page,12,"pager",n=>page=n);
   $("list").innerHTML=show.map(r=>`<li><span class="tag">${esc(r.Status||"Belum diisi")}</span><h3>${esc(r["Nama Koperasi"])}</h3>
 <p>${esc([r["Nama Pengurus"],r.Layanan,r.Wilayah,r.Sumber].filter(Boolean).join(", "))}</p>
-<p>Follow-up: ${esc(r["Follow-up berikutnya"]||"belum diisi")}</p><p>${esc(r.Catatan)}</p>
+<p>Follow-up: ${esc(r["Follow-up berikutnya"]||"belum diisi")}</p><p class="note">${esc(r.Catatan)}</p>
 <div class="act"><button data-r="${r._row}">Ubah</button>${waLink(r["No. WhatsApp"])}</div></li>`).join("")||"<li>Tidak ada prospek. Ubah pencarian atau tambah prospek baru.</li>";
 }
 function open(r){
   edit=r;$("fields").innerHTML=F.map((f,i)=>{const v=r?.[f]??"";
     let el=OPT[f]?`<select name="f${i}">${[...new Set([...(v?[v]:[]),...OPT[f]])].map(o=>`<option ${o===v?"selected":""}>${esc(o)}</option>`).join("")}</select>`
     :f==="Catatan"?`<textarea name="f${i}">${esc(v)}</textarea>`:`<input name="f${i}" value="${esc(v)}" ${i?"":"required"}>`;
-    return`<label>${f}${el}</label>`}).join("");
+    return`<label>${f}${el}</label>`}).join("")+(r?`<label>Catatan interaksi baru<input name="log" placeholder="Contoh: sudah video call, minta proposal"></label>`:"");
   $("dlg").returnValue="";$("dlg").showModal();
 }
 $("dlg").onclose=async()=>{if($("dlg").returnValue!=="ok")return;
   const form=$("dlg").querySelector("form"),data=Object.fromEntries(F.map((f,i)=>[f,form.elements["f"+i].value.trim()]));
+  const log=form.elements.log?.value.trim();
+  if(log)data.Catatan=`${new Date().toLocaleDateString("id-ID")}: ${log}\n${data.Catatan}`.trim();
   const prev=edit,ok=await run({data,row:prev?._row,oldName:prev?.["Nama Koperasi"]});
   if(!ok){alert($("msg").textContent);open(data);edit=prev}
   else if(API_URL)$("msg").textContent="Tersimpan."};
@@ -120,7 +159,7 @@ $("pager").onclick=$("cpager").onclick=e=>{const b=e.target.closest("[data-p]");
   if(e.currentTarget.id==="pager")page=+b.dataset.p;else cpage=+b.dataset.p;draw()};
 $("app").addEventListener("click",e=>{const b=e.target.closest("button.bar");if(!b)return;
   if(b.dataset.k==="Status"){filter=b.dataset.v;extra=null}else{extra={k:b.dataset.k,v:b.dataset.v};filter=""}
-  page=1;draw();$("pipe").scrollIntoView({behavior:"smooth"})});
+  page=1;draw();view("list")});
 $("pipe").onclick=e=>{const b=e.target.closest("button");if(b){filter=b.dataset.s;page=1;draw()}};
 $("list").onclick=e=>{const b=e.target.closest("[data-r]");if(b)open(rows.find(r=>r._row==b.dataset.r))};
 if(!API_URL)run({});
