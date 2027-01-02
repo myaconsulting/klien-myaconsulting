@@ -3,25 +3,41 @@
 <title>Prospek Koperasi, MYA Consulting</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3f6f5;--card:#fff;--ink:#10302b;--mute:#5b716c;--line:#d5dfdc;--main:#0b6e5f;--gold:#e3a21a;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1f1c;--card:#162b27;--ink:#e8f1ee;--mute:#9bb2ac;--line:#2b4540;--main:#3fb8a2;color-scheme:dark}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
-main{max-width:860px;margin:auto;padding:20px 16px}h1{font-size:26px;margin:0}header{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
-input,select,textarea,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
-button{cursor:pointer}.pri{background:var(--main);border-color:var(--main);color:var(--card);font-weight:600}
-#pipe{display:flex;overflow-x:auto;margin:18px 0;border-bottom:3px solid var(--line)}
-#pipe button{flex:1;border:0;border-radius:0;background:none;border-bottom:4px solid transparent;white-space:nowrap}
-#pipe b{display:block;font-size:24px}#pipe .on{border-color:var(--gold)}
-#q{width:100%}ul{list-style:none;padding:0}li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px}
-li p{margin:4px 0;color:var(--mute)}li .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}a{color:var(--main);font-weight:600;align-self:center}
+:root{--bg:#eef3f2;--card:#fff;--ink:#0f2a26;--mute:#566b66;--line:#d8e2df;--main:#0b6e5f;--on:#fff;--band:#08433a;--gold:#e3a21a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1917;--card:#142724;--ink:#e8f1ee;--mute:#9bb2ac;--line:#28423d;--main:#45bfa9;--on:#062420;--band:#0f342e;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Plus Jakarta Sans",system-ui,sans-serif}
+.band{background:var(--band);color:#fff;border-bottom:4px solid var(--gold)}
+header,main{max-width:1040px;margin:auto;padding:20px 16px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:24px;font-weight:800;margin:0}header p{margin:0;opacity:.8}h2{font-size:19px;margin:32px 0 12px}h3{font-size:15px;margin:0 0 10px}
+input,select,textarea,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+button{cursor:pointer}.pri{background:var(--main);border-color:var(--main);color:var(--on);font-weight:600}header .pri{background:var(--gold);border-color:var(--gold);color:#241800}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#login{max-width:360px;margin:8vh auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}#login button{width:100%}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));padding:0}
+#stats div{padding:16px;border-left:4px solid var(--main)}#stats b{display:block;font-size:34px;font-weight:800;line-height:1.2}#stats span{color:var(--mute)}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px}
+.bar{display:grid;grid-template-columns:130px 1fr 28px;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.bar i{display:block;height:10px;background:var(--bg);border-radius:5px;overflow:hidden}.bar u{display:block;height:100%;background:var(--main)}
+#pipe{display:flex;overflow-x:auto;margin-bottom:12px}#pipe button{flex:1;border:0;border-radius:0;background:none;border-bottom:4px solid var(--line);white-space:nowrap}
+#pipe b{display:block;font-size:22px}#pipe .on{border-color:var(--gold)}
+#q{width:100%}#list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+#list li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}li p{margin:4px 0;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--main);color:var(--main);border-radius:99px;padding:1px 10px}
+.act{display:flex;gap:12px;align-items:center;margin-top:10px}a{color:var(--main);font-weight:600}
+.scroll{overflow-x:auto;padding:0}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:min(480px,94vw)}
 label{display:block;margin-bottom:10px;font-weight:600}label>*{display:block;width:100%;font-weight:400}
 #msg{min-height:22px;color:var(--mute)}[hidden]{display:none!important}
-</style></head><body><main>
-<header><h1>Prospek Koperasi</h1><button class="pri" id="add" hidden>Tambah prospek</button></header>
+</style></head><body><div class="band"><header><div><h1>MYA Consulting</h1><p>Prospek dan klien koperasi</p></div><button class="pri" id="add" hidden>Tambah prospek</button></header></div>
+<main>
 <div id="msg" role="status"></div>
 <div id="login"><label>Kata sandi tim<input type="password" id="pw" autocomplete="current-password"></label><button class="pri" id="go">Masuk</button></div>
-<div id="app" hidden><nav id="pipe"></nav><input id="q" placeholder="Cari koperasi, pengurus, atau wilayah" aria-label="Cari"><ul id="list"></ul></div>
+<div id="app" hidden>
+<h2>Dasbor</h2><div id="stats" class="charts"></div>
+<div class="charts"><div class="panel" id="cStatus"></div><div class="panel" id="cLayanan"></div><div class="panel" id="cWilayah"></div></div>
+<h2>Daftar prospek</h2><nav id="pipe"></nav><input id="q" placeholder="Cari koperasi, pengurus, atau wilayah" aria-label="Cari"><ul id="list"></ul>
+<h2>Daftar klien</h2><div class="panel scroll"><table><thead><tr><th>Koperasi</th><th>Pengurus</th><th>Layanan</th><th>Wilayah</th><th>WhatsApp</th></tr></thead><tbody id="clients"></tbody></table></div></div>
 <dialog id="dlg"><form method="dialog"><div id="fields"></div><button class="pri" value="ok">Simpan</button> <button value="x" formnovalidate>Batal</button></form></dialog>
 </main><script>
 const API_URL="https://script.google.com/macros/s/AKfycbw65eY-gm0HwDVpe3-BzfZEv5YLu91X_5ykpuEvrGOzxLNVo79lZRi1YBAsn4MF5H_rpg/exec"; // tempel URL Web App Apps Script di sini
@@ -45,15 +61,29 @@ async function run(body){
     $("msg").textContent=API_URL?"":"Mode contoh: perubahan tidak disimpan.";draw();return true}
   catch(e){$("msg").textContent="Gagal: "+e.message;return false}
 }
+const waLink=v=>{const n=String(v||"").replace(/\D/g,"").replace(/^0/,"62").replace(/^8/,"628");return n?`<a href="https://wa.me/${n}" target="_blank" rel="noopener">Chat WhatsApp</a>`:""};
+function bars(id,title,key,labels){
+  const data=(labels||[...new Set(rows.map(r=>r[key]||"Belum diisi"))]).map(l=>[l,rows.filter(r=>(r[key]||"Belum diisi")===l).length]);
+  if(!labels)data.sort((a,b)=>b[1]-a[1]);
+  const max=Math.max(1,...data.map(d=>d[1]));
+  $(id).innerHTML=`<h3>${title}</h3>`+data.slice(0,6).map(([l,n])=>`<div class="bar"><span>${esc(l)}</span><i><u style="width:${n/max*100}%"></u></i><b>${n}</b></div>`).join("");
+}
+function dashboard(){
+  const deal=rows.filter(r=>r.Status==="Deal");
+  const proses=rows.filter(r=>["Sudah dikirim","Tertarik","Konsultasi"].includes(r.Status)).length;
+  $("stats").innerHTML=[["Total prospek",rows.length],["Dalam proses",proses],["Klien (Deal)",deal.length],["Tingkat konversi",(rows.length?Math.round(deal.length/rows.length*100):0)+"%"]].map(([l,v])=>`<div class="panel"><b>${v}</b><span>${l}</span></div>`).join("");
+  bars("cStatus","Prospek per status","Status",S);bars("cLayanan","Layanan diminati","Layanan");bars("cWilayah","Wilayah teratas","Wilayah");
+  $("clients").innerHTML=deal.map(r=>`<tr>${["Nama Koperasi","Nama Pengurus","Layanan","Wilayah"].map(k=>`<td>${esc(r[k])}</td>`).join("")}<td>${waLink(r["No. WhatsApp"])}</td></tr>`).join("")||'<tr><td colspan="5">Belum ada klien. Ubah status prospek menjadi Deal agar muncul di sini.</td></tr>';
+}
 function draw(){
+  dashboard();
   $("pipe").innerHTML=["",...S].map(s=>`<button data-s="${s}" class="${s===filter?"on":""}"><b>${rows.filter(r=>!s||r.Status===s).length}</b>${s||"Semua"}</button>`).join("");
   const q=$("q").value.toLowerCase();
   const show=rows.filter(r=>(!filter||r.Status===filter)&&[r["Nama Koperasi"],r["Nama Pengurus"],r.Wilayah].join(" ").toLowerCase().includes(q));
-  $("list").innerHTML=show.map(r=>{const wa=String(r["No. WhatsApp"]||"").replace(/\D/g,"").replace(/^0/,"62").replace(/^8/,"628");
-    return`<li><strong>${esc(r["Nama Koperasi"])}</strong> (${esc(r.Status)})
+  $("list").innerHTML=show.map(r=>`<li><span class="tag">${esc(r.Status||"Belum diisi")}</span><h3>${esc(r["Nama Koperasi"])}</h3>
 <p>${esc([r["Nama Pengurus"],r.Layanan,r.Wilayah,r.Sumber].filter(Boolean).join(", "))}</p>
 <p>Follow-up: ${esc(r["Follow-up berikutnya"]||"belum diisi")}</p><p>${esc(r.Catatan)}</p>
-<div class="act"><button data-r="${r._row}">Ubah</button>${wa?`<a href="https://wa.me/${wa}" target="_blank" rel="noopener">Chat WhatsApp</a>`:""}</div></li>`}).join("")||"<li>Tidak ada prospek. Ubah pencarian atau tambah prospek baru.</li>";
+<div class="act"><button data-r="${r._row}">Ubah</button>${waLink(r["No. WhatsApp"])}</div></li>`).join("")||"<li>Tidak ada prospek. Ubah pencarian atau tambah prospek baru.</li>";
 }
 function open(r){
   edit=r;$("fields").innerHTML=F.map((f,i)=>{const v=r?.[f]??"";
