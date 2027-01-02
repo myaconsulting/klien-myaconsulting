@@ -1,5 +1,6 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308433a'/%3E%3Cpath d='M13 45V19l19 18 19-18v26' fill='none' stroke='%23e3a21a' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <title>Prospek Koperasi, MYA Consulting</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -29,6 +30,9 @@ button{cursor:pointer}.pri{background:var(--main);border-color:var(--main);color
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:min(480px,94vw)}
 label{display:block;margin-bottom:10px;font-weight:600}label>*{display:block;width:100%;font-weight:400}
 #msg{min-height:22px;color:var(--mute)}[hidden]{display:none!important}
+button.bar{width:100%;border:0;background:none;padding:3px 0;text-align:left;margin:2px 0}button.bar:hover{color:var(--main)}.bar u{transition:width .3s}
+.tools{display:flex;gap:8px;flex-wrap:wrap}.tools #q{flex:1;min-width:200px;width:auto}
+.pager{display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:12px 0;color:var(--mute)}button:disabled{opacity:.4;cursor:default}
 </style></head><body><div class="band"><header><div><h1>MYA Consulting</h1><p>Prospek dan klien koperasi</p></div><button class="pri" id="add" hidden>Tambah prospek</button></header></div>
 <main>
 <div id="msg" role="status"></div>
@@ -36,8 +40,8 @@ label{display:block;margin-bottom:10px;font-weight:600}label>*{display:block;wid
 <div id="app" hidden>
 <h2>Dasbor</h2><div id="stats" class="charts"></div>
 <div class="charts"><div class="panel" id="cStatus"></div><div class="panel" id="cLayanan"></div><div class="panel" id="cWilayah"></div></div>
-<h2>Daftar prospek</h2><nav id="pipe"></nav><input id="q" placeholder="Cari koperasi, pengurus, atau wilayah" aria-label="Cari"><ul id="list"></ul>
-<h2>Daftar klien</h2><div class="panel scroll"><table><thead><tr><th>Koperasi</th><th>Pengurus</th><th>Layanan</th><th>Wilayah</th><th>WhatsApp</th></tr></thead><tbody id="clients"></tbody></table></div></div>
+<h2>Daftar prospek</h2><nav id="pipe"></nav><div class="tools"><input id="q" placeholder="Cari koperasi, pengurus, atau wilayah" aria-label="Cari"><select id="sort" aria-label="Urutkan"><option value="new">Terbaru</option><option value="az">Nama A-Z</option></select><button id="reset" hidden></button></div><ul id="list"></ul><div class="pager" id="pager"></div>
+<h2>Daftar klien</h2><div class="panel scroll"><table><thead><tr><th>Koperasi</th><th>Pengurus</th><th>Layanan</th><th>Wilayah</th><th>WhatsApp</th></tr></thead><tbody id="clients"></tbody></table></div><div class="pager" id="cpager"></div></div>
 <dialog id="dlg"><form method="dialog"><div id="fields"></div><button class="pri" value="ok">Simpan</button> <button value="x" formnovalidate>Batal</button></form></dialog>
 </main><script>
 const API_URL="https://script.google.com/macros/s/AKfycbw65eY-gm0HwDVpe3-BzfZEv5YLu91X_5ykpuEvrGOzxLNVo79lZRi1YBAsn4MF5H_rpg/exec"; // tempel URL Web App Apps Script di sini
@@ -46,7 +50,7 @@ const S=["Belum dihubungi","Sudah dikirim","Tertarik","Konsultasi","Deal","Menol
 const OPT={Status:S,Layanan:["Laporan RAT","Modal koperasi","Akuntansi / SOP / Audit"]};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-let rows=[],filter="",pw="",edit=null;
+let rows=[],filter="",pw="",edit=null,page=1,cpage=1,extra=null;
 async function api(body){
   if(!API_URL){ // mode contoh: data tidak disimpan
     if(body.data){const r={...body.data,_row:body.row||Date.now()};const i=rows.findIndex(x=>x._row===r._row);const n=[...rows];i<0?n.push(r):n[i]=r;return{rows:n}}
@@ -65,21 +69,32 @@ const waLink=v=>{const n=String(v||"").replace(/\D/g,"").replace(/^0/,"62").repl
 function bars(id,title,key,labels){
   const data=(labels||[...new Set(rows.map(r=>r[key]||"Belum diisi"))]).map(l=>[l,rows.filter(r=>(r[key]||"Belum diisi")===l).length]);
   if(!labels)data.sort((a,b)=>b[1]-a[1]);
-  const max=Math.max(1,...data.map(d=>d[1]));
-  $(id).innerHTML=`<h3>${title}</h3>`+data.slice(0,6).map(([l,n])=>`<div class="bar"><span>${esc(l)}</span><i><u style="width:${n/max*100}%"></u></i><b>${n}</b></div>`).join("");
+  const top=data.slice(0,6),rest=data.slice(6).reduce((t,d)=>t+d[1],0);
+  if(rest)top.push(["Lainnya",rest,true]);
+  const max=Math.max(1,...top.map(d=>d[1]));
+  $(id).innerHTML=`<h3>${title}</h3>`+top.map(([l,n,other])=>{const tag=other?"div":"button";
+    return`<${tag} class="bar" ${other?"":`data-k="${key}" data-v="${esc(l)}"`}><span>${esc(l)}</span><i><u style="width:${n/max*100}%"></u></i><b>${n}</b></${tag}>`}).join("");
+}
+function paged(list,n,size,id,set){
+  const total=Math.max(1,Math.ceil(list.length/size));n=Math.min(n,total);set(n);
+  $(id).innerHTML=list.length>size?`<span>${(n-1)*size+1}–${Math.min(n*size,list.length)} dari ${list.length}</span><button data-p="${n-1}" ${n<2?"disabled":""}>Sebelumnya</button><button data-p="${n+1}" ${n>=total?"disabled":""}>Berikutnya</button>`:"";
+  return list.slice((n-1)*size,n*size);
 }
 function dashboard(){
   const deal=rows.filter(r=>r.Status==="Deal");
   const proses=rows.filter(r=>["Sudah dikirim","Tertarik","Konsultasi"].includes(r.Status)).length;
   $("stats").innerHTML=[["Total prospek",rows.length],["Dalam proses",proses],["Klien (Deal)",deal.length],["Tingkat konversi",(rows.length?Math.round(deal.length/rows.length*100):0)+"%"]].map(([l,v])=>`<div class="panel"><b>${v}</b><span>${l}</span></div>`).join("");
   bars("cStatus","Prospek per status","Status",S);bars("cLayanan","Layanan diminati","Layanan");bars("cWilayah","Wilayah teratas","Wilayah");
-  $("clients").innerHTML=deal.map(r=>`<tr>${["Nama Koperasi","Nama Pengurus","Layanan","Wilayah"].map(k=>`<td>${esc(r[k])}</td>`).join("")}<td>${waLink(r["No. WhatsApp"])}</td></tr>`).join("")||'<tr><td colspan="5">Belum ada klien. Ubah status prospek menjadi Deal agar muncul di sini.</td></tr>';
+  $("clients").innerHTML=paged(deal,cpage,10,"cpager",n=>cpage=n).map(r=>`<tr>${["Nama Koperasi","Nama Pengurus","Layanan","Wilayah"].map(k=>`<td>${esc(r[k])}</td>`).join("")}<td>${waLink(r["No. WhatsApp"])}</td></tr>`).join("")||'<tr><td colspan="5">Belum ada klien. Ubah status prospek menjadi Deal agar muncul di sini.</td></tr>';
 }
 function draw(){
   dashboard();
   $("pipe").innerHTML=["",...S].map(s=>`<button data-s="${s}" class="${s===filter?"on":""}"><b>${rows.filter(r=>!s||r.Status===s).length}</b>${s||"Semua"}</button>`).join("");
   const q=$("q").value.toLowerCase();
-  const show=rows.filter(r=>(!filter||r.Status===filter)&&[r["Nama Koperasi"],r["Nama Pengurus"],r.Wilayah].join(" ").toLowerCase().includes(q));
+  const found=rows.filter(r=>(!filter||r.Status===filter)&&(!extra||(r[extra.k]||"Belum diisi")===extra.v)&&[r["Nama Koperasi"],r["Nama Pengurus"],r.Wilayah].join(" ").toLowerCase().includes(q));
+  found.sort($("sort").value==="az"?(x,y)=>String(x["Nama Koperasi"]).localeCompare(y["Nama Koperasi"],"id"):(x,y)=>y._row-x._row);
+  $("reset").hidden=!extra;$("reset").textContent=extra?`Hapus filter: ${extra.v}`:"";
+  const show=paged(found,page,12,"pager",n=>page=n);
   $("list").innerHTML=show.map(r=>`<li><span class="tag">${esc(r.Status||"Belum diisi")}</span><h3>${esc(r["Nama Koperasi"])}</h3>
 <p>${esc([r["Nama Pengurus"],r.Layanan,r.Wilayah,r.Sumber].filter(Boolean).join(", "))}</p>
 <p>Follow-up: ${esc(r["Follow-up berikutnya"]||"belum diisi")}</p><p>${esc(r.Catatan)}</p>
@@ -99,8 +114,14 @@ $("dlg").onclose=async()=>{if($("dlg").returnValue!=="ok")return;
   else if(API_URL)$("msg").textContent="Tersimpan."};
 $("go").onclick=()=>{pw=$("pw").value;run({})};
 $("pw").onkeydown=e=>{if(e.key==="Enter")$("go").click()};
-$("add").onclick=()=>open(null);$("q").oninput=draw;
-$("pipe").onclick=e=>{const b=e.target.closest("button");if(b){filter=b.dataset.s;draw()}};
+$("add").onclick=()=>open(null);$("q").oninput=$("sort").onchange=()=>{page=1;draw()};
+$("reset").onclick=()=>{extra=null;page=1;draw()};
+$("pager").onclick=$("cpager").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;
+  if(e.currentTarget.id==="pager")page=+b.dataset.p;else cpage=+b.dataset.p;draw()};
+$("app").addEventListener("click",e=>{const b=e.target.closest("button.bar");if(!b)return;
+  if(b.dataset.k==="Status"){filter=b.dataset.v;extra=null}else{extra={k:b.dataset.k,v:b.dataset.v};filter=""}
+  page=1;draw();$("pipe").scrollIntoView({behavior:"smooth"})});
+$("pipe").onclick=e=>{const b=e.target.closest("button");if(b){filter=b.dataset.s;page=1;draw()}};
 $("list").onclick=e=>{const b=e.target.closest("[data-r]");if(b)open(rows.find(r=>r._row==b.dataset.r))};
 if(!API_URL)run({});
 </script></body></html>
